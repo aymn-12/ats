@@ -482,7 +482,7 @@ export const TimetableCanvas: React.FC<TimetableCanvasProps> = ({
                           <div className="h-[78px] rounded-xl border border-dashed border-amber-400/25 bg-amber-500/[0.06] flex flex-col items-center justify-center gap-0.5 text-amber-300 select-none">
                             <Coffee className="w-3.5 h-3.5 text-amber-300" />
                             <span className="text-[11px] font-bold">استراحة</span>
-                            <span className="text-[10px] font-mono text-amber-200/80">
+                            <span dir="ltr" className="text-[10px] font-mono text-amber-200/80">
                               {period.headerTime}
                             </span>
                           </div>
@@ -848,84 +848,121 @@ export const TimetableCanvas: React.FC<TimetableCanvasProps> = ({
           document.body
         )}
 
-      {/* ─── نسخة الطباعة الرسمية الصافية (تظهر عند Print فقط) ─── */}
-      <div className="hidden print:block bg-white text-black p-2">
-        <div className="text-center border-b-2 border-black pb-3 mb-3">
-          <div className="flex items-center justify-between px-4">
-            <MtuLogo size={54} />
-            <div>
-              <p className="text-xs font-bold">الجامعة التقنية الوسطى • {department}</p>
-              {branch && <p className="text-xs">{branch}</p>}
-              <h2 className="text-base font-bold mt-1">
-                جدول المحاضرات الأسبوعي • {stageLabel} ({sectionLabel}) • {shiftLabel}
-              </h2>
-              <p className="text-xs mt-0.5">
-                {semesterLabel} — العام الدراسي {academicYear}
-                {effectiveFrom ? ` • اعتباراً من ${effectiveFrom}` : ''}
-              </p>
+      {/* ─── نسخة الطباعة الرسمية الصافية (تظهر عند Print فقط، ورقة A4 أفقية واحدة) ─── */}
+      {(() => {
+        const hasMultiSubHours = periods.some((p) => (p.subHours?.length || 0) > 1);
+        return (
+          <div className="hidden print:block bg-white text-black p-0">
+            <div className="text-center border-b-2 border-black pb-2 mb-2.5">
+              <div className="flex items-center justify-between px-2">
+                <MtuLogo size={46} />
+                <div className="leading-snug">
+                  <p className="text-[11px] font-bold">الجامعة التقنية الوسطى • {department}</p>
+                  {branch && <p className="text-[11px]">{branch}</p>}
+                  <h2 className="text-sm font-bold mt-0.5">
+                    جدول المحاضرات الأسبوعي • {stageLabel} ({sectionLabel}) • {shiftLabel}
+                  </h2>
+                  <p className="text-[11px] mt-0.5">
+                    <span dir="ltr" className="inline-block">{semesterLabel}</span> — العام الدراسي{' '}
+                    <span dir="ltr" className="inline-block">{academicYear}</span>
+                    {effectiveFrom ? (
+                      <>
+                        {' '}
+                        • اعتباراً من <span dir="ltr" className="inline-block">{effectiveFrom}</span>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="w-[46px]" />
+              </div>
             </div>
-            <div className="w-[54px]" />
-          </div>
-        </div>
 
-        <table className="w-full border-collapse text-center text-xs">
-          <thead>
-            <tr>
-              <th rowSpan={2} className="border border-black px-2 py-2 bg-slate-100">
-                اليوم
-              </th>
-              {periods.map((p) => (
-                <th key={p.periodNumber} colSpan={2} className="border border-black px-2 py-1.5 bg-slate-100">
-                  {p.headerTime} {p.isPaused ? '(استراحة)' : ''}
-                </th>
-              ))}
-            </tr>
-            <tr>
-              {periods.map((p) => (
-                <React.Fragment key={`${p.periodNumber}-sub`}>
-                  <th className="border border-black px-1.5 py-1 text-[10px]">
-                    {p.subHours[0]?.label || 'الساعة الأولى'}
+            <table className="w-full table-fixed border-collapse text-center text-[11px] leading-tight">
+              <thead>
+                <tr>
+                  <th
+                    rowSpan={hasMultiSubHours ? 2 : 1}
+                    className="w-16 border border-black px-1.5 py-2 bg-slate-100 font-bold"
+                  >
+                    اليوم
                   </th>
-                  <th className="border border-black px-1.5 py-1 text-[10px]">
-                    {p.subHours[1]?.label || 'الساعة الثانية'}
-                  </th>
-                </React.Fragment>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {activeDays.map((day) => (
-              <tr key={`print-${day}`}>
-                <td className="border border-black px-2 py-3 font-bold">{DAYS_AR[day]}</td>
-                {periods.map((p) => {
-                  const slot = findSlot(day, p);
-                  return (
-                    <td
-                      key={`print-${day}-${p.periodNumber}`}
-                      colSpan={2}
-                      className="border border-black px-2 py-2"
-                    >
-                      {p.isPaused ? (
-                        <span>استراحة</span>
-                      ) : slot ? (
-                        <div>
-                          <p className="font-bold">{slot.course?.name}</p>
-                          <p>{slot.doctor?.fullName}</p>
-                          <p>
-                            {slot.room?.roomNumber} • ({getCourseTypeLabelAr(slot.type)})
-                          </p>
+                  {periods.map((p) => {
+                    const subLen = Math.max(1, p.subHours?.length || 1);
+                    return (
+                      <th
+                        key={p.periodNumber}
+                        colSpan={hasMultiSubHours ? subLen : 1}
+                        className="border border-black px-1.5 py-1.5 bg-slate-100"
+                      >
+                        <div dir="ltr" className="font-bold whitespace-nowrap">
+                          {p.headerTime}
                         </div>
-                      ) : (
-                        <span>—</span>
-                      )}
+                        {p.isPaused ? (
+                          <div className="text-[10px] font-semibold">(استراحة)</div>
+                        ) : !hasMultiSubHours && p.subHours?.[0]?.label ? (
+                          <div className="text-[10px] font-medium mt-0.5">{p.subHours[0].label}</div>
+                        ) : null}
+                      </th>
+                    );
+                  })}
+                </tr>
+                {hasMultiSubHours && (
+                  <tr>
+                    {periods.map((p) => {
+                      const subs =
+                        p.subHours && p.subHours.length > 0
+                          ? p.subHours
+                          : [{ label: `الحصة ${p.periodNumber}` }];
+                      return subs.map((sub, idx) => (
+                        <th
+                          key={`${p.periodNumber}-sub-${idx}`}
+                          className="border border-black px-1 py-1 text-[10px] font-semibold bg-slate-50"
+                        >
+                          {sub.label}
+                        </th>
+                      ));
+                    })}
+                  </tr>
+                )}
+              </thead>
+              <tbody>
+                {activeDays.map((day) => (
+                  <tr key={`print-${day}`}>
+                    <td className="border border-black px-1.5 py-2 font-bold bg-slate-50">
+                      {DAYS_AR[day]}
                     </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    {periods.map((p) => {
+                      const subLen = Math.max(1, p.subHours?.length || 1);
+                      const slot = findSlot(day, p);
+                      return (
+                        <td
+                          key={`print-${day}-${p.periodNumber}`}
+                          colSpan={hasMultiSubHours ? subLen : 1}
+                          className="border border-black px-1.5 py-2 align-middle"
+                        >
+                          {p.isPaused ? (
+                            <span className="font-semibold">استراحة</span>
+                          ) : slot ? (
+                            <div className="space-y-0.5">
+                              <p className="font-bold leading-snug">{slot.course?.name}</p>
+                              <p className="text-[10px]">{slot.doctor?.fullName}</p>
+                              <p className="text-[10px] font-semibold">
+                                <span dir="auto">{slot.room?.roomNumber}</span> • ({getCourseTypeLabelAr(slot.type)})
+                              </p>
+                            </div>
+                          ) : (
+                            <span>—</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })()}
     </>
   );
 };

@@ -204,15 +204,35 @@ svg {
   outline-offset: 2px;
 }
 
-/* الحفاظ على ورقة بيضاء نظيفة تماماً عند الطباعة الرسمية فقط */
+/* الحفاظ على ورقة بيضاء نظيفة تماماً وتناسب صفحة واحدة أفقية عند الطباعة الرسمية */
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
 @media print {
   html,
   body {
     background-color: #ffffff !important;
     color: #000000 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  @page {
-    size: landscape;
-    margin: 10mm;
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

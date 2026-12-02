@@ -88,14 +88,14 @@ export const DashboardShell: React.FC<{ children: React.ReactNode }> = ({ childr
     isClient && isHydrated && user ? user.role : inferRoleFromPathname(pathname);
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-canvas text-ink">
+    <div className="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-canvas text-ink print:min-h-0 print:overflow-visible print:bg-white print:text-black">
       <Header
         role={displayRole}
         isOpenMobile={mobileMenuOpen}
         onOpenMobile={() => setMobileMenuOpen(true)}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
-      <main className="page-gutter mx-auto w-full max-w-[1440px] flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 3xl:max-w-[1680px]">
+      <main className="page-gutter mx-auto w-full max-w-[1440px] flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 3xl:max-w-[1680px] print:m-0 print:max-w-none print:p-0">
         {children}
       </main>
 
